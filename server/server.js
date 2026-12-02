@@ -10,7 +10,6 @@ const {
   queryRun,
   verifyPassword,
   initDatabase,
-  isMySql,
   withTransaction,
 } = require('./db');
 const { deliveryFees, deliveryZoneNames, runtimeSettings } = require('./store');
@@ -121,7 +120,7 @@ app.get('/api/products/:slug', async (req, res) => {
 // 3. Store settings (fees, contact, addresses)
 app.get('/api/settings', async (req, res) => {
   try {
-    const rows = await queryAll('SELECT `key`, `value` FROM store_settings;');
+    const rows = await queryAll('SELECT key, value FROM store_settings;');
     const settings = {};
     for (const r of rows) {
       settings[r.key] = r.value;
@@ -195,8 +194,7 @@ app.post('/api/checkout', async (req, res) => {
           SELECT v.*, p.name_bn, p.name_en
           FROM product_variants v
           JOIN products p ON v.product_id = p.id
-          WHERE v.id = ? AND v.is_active = 1 AND p.is_active = 1
-          ${isMySql ? 'FOR UPDATE' : ''};
+          WHERE v.id = ? AND v.is_active = 1 AND p.is_active = 1;
         `, [variantId]);
 
         if (!variant) return { error: 'নির্বাচিত পণ্য বা সাইজটি এখন পাওয়া যাচ্ছে না।' };
@@ -237,26 +235,15 @@ app.post('/api/checkout', async (req, res) => {
         `, [item.id, -item.quantity, item.stock, newStock, `Customer order ${code}`]);
       }
 
-      const upsertCustomer = isMySql
-        ? `
-          INSERT INTO customers (name, phone, email, address, delivery_zone)
-          VALUES (?, ?, ?, ?, ?)
-          ON DUPLICATE KEY UPDATE
-            name = VALUES(name),
-            email = COALESCE(VALUES(email), customers.email),
-            address = VALUES(address),
-            delivery_zone = VALUES(delivery_zone);
-        `
-        : `
-          INSERT INTO customers (name, phone, email, address, delivery_zone)
-          VALUES (?, ?, ?, ?, ?)
-          ON CONFLICT(phone) DO UPDATE SET
-            name = excluded.name,
-            email = coalesce(excluded.email, customers.email),
-            address = excluded.address,
-            delivery_zone = excluded.delivery_zone;
-        `;
-      await queryRun(upsertCustomer, [name, normalizedPhone, email, address, delivery_zone]);
+      await queryRun(`
+        INSERT INTO customers (name, phone, email, address, delivery_zone)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(phone) DO UPDATE SET
+          name = excluded.name,
+          email = coalesce(excluded.email, customers.email),
+          address = excluded.address,
+          delivery_zone = excluded.delivery_zone;
+      `, [name, normalizedPhone, email, address, delivery_zone]);
 
       await queryRun(`
         INSERT INTO order_status_history (order_id, previous_status, new_status, comment, created_by)

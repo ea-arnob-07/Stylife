@@ -7,7 +7,6 @@ const path = require('node:path');
 
 const testDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'stylife-test-'));
 process.env.DB_PATH = path.join(testDirectory, 'test.db');
-process.env.DB_DIALECT = 'sqlite';
 process.env.ADMIN_PASSWORD = randomBytes(24).toString('hex');
 process.env.NODE_ENV = 'test';
 process.env.DELIVERY_FEE_COXS_BAZAR = '70';
@@ -18,7 +17,7 @@ process.env.MOBILE_PAYMENT_NUMBER = '01313602221';
 process.env.SUPPORT_EMAIL = 'shafiulazam7482@gmail.com';
 
 const { app } = require('../server/server');
-const { closeDatabase, initDatabase, queryGet, queryAll, queryRun } = require('../server/db');
+const { db, initDatabase, queryGet, queryAll, queryRun } = require('../server/db');
 
 let server;
 let baseUrl;
@@ -33,7 +32,7 @@ before(async () => {
 
 after(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
-  await closeDatabase();
+  await new Promise((resolve, reject) => db.close((error) => error ? reject(error) : resolve()));
   fs.rmSync(testDirectory, { recursive: true, force: true });
 });
 
