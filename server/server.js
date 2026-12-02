@@ -10,6 +10,7 @@ const {
   queryRun,
   verifyPassword,
   initDatabase,
+  isPostgres,
   withTransaction,
 } = require('./db');
 const { deliveryFees, deliveryZoneNames, runtimeSettings } = require('./store');
@@ -194,7 +195,8 @@ app.post('/api/checkout', async (req, res) => {
           SELECT v.*, p.name_bn, p.name_en
           FROM product_variants v
           JOIN products p ON v.product_id = p.id
-          WHERE v.id = ? AND v.is_active = 1 AND p.is_active = 1;
+          WHERE v.id = ? AND v.is_active = 1 AND p.is_active = 1
+          ${isPostgres ? 'FOR UPDATE OF v' : ''};
         `, [variantId]);
 
         if (!variant) return { error: 'নির্বাচিত পণ্য বা সাইজটি এখন পাওয়া যাচ্ছে না।' };
@@ -216,7 +218,7 @@ app.post('/api/checkout', async (req, res) => {
           payment_method, payment_status, order_status, order_notes
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?);
       `, [code, name, normalizedPhone, email, address, delivery_zone, delivery_fee,
-        subtotal, total, payment, paymentStatus, notes]);
+        subtotal, total, payment, paymentStatus, notes], { returning: 'id' });
 
       for (const item of orderItems) {
         await queryRun(`
