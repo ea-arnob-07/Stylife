@@ -24,6 +24,9 @@ const state = {
   },
 };
 
+const HERO_CAROUSEL_INTERVAL_MS = 1500;
+let heroCarouselTimer = null;
+
 const i18n = {
   "bn": {
     "announcement_badge": "স্পেশাল অফার",
@@ -579,6 +582,15 @@ function initEventListeners() {
   });
 
   byId('hero-quick-add-btn').addEventListener('click', () => openProductModal(state.heroId));
+  byId('hero-carousel-prev').addEventListener('click', () => {
+    navigateHeroProduct(-1);
+    startHeroCarousel();
+  });
+  byId('hero-carousel-next').addEventListener('click', () => {
+    navigateHeroProduct(1);
+    startHeroCarousel();
+  });
+  initHeroCarousel();
   document.querySelectorAll('[data-open-set]').forEach((button) => {
     button.addEventListener('click', () => openSetModal(button.closest('[data-set-products]')));
   });
@@ -670,14 +682,16 @@ function renderHero() {
   if (!product) return;
 
   state.heroId = product.id;
-  byId('hero-product-switcher').innerHTML = state.products.map((p) => `
-    <button type="button" class="hero-chip-btn" id="hero-chip-${p.id}" onclick="switchHeroProduct(${p.id})">
-      <span class="chip-dot"></span><span>${escapeHtml(productName(p))}</span>
-    </button>`).join('');
   switchHeroProduct(product.id);
+  byId('hero-carousel-prev').setAttribute('aria-label', isBn() ? 'আগের পণ্য' : 'Previous product');
+  byId('hero-carousel-next').setAttribute('aria-label', isBn() ? 'পরের পণ্য' : 'Next product');
+  const controlsDisabled = state.products.length < 2;
+  byId('hero-carousel-prev').disabled = controlsDisabled;
+  byId('hero-carousel-next').disabled = controlsDisabled;
+  startHeroCarousel();
 }
 
-window.switchHeroProduct = function(productId) {
+function switchHeroProduct(productId) {
   const product = state.products.find((p) => p.id === productId);
   if (!product) return;
   state.heroId = productId;
@@ -693,13 +707,55 @@ window.switchHeroProduct = function(productId) {
   const badge = byId('hero-stage-badge');
   badge.textContent = productBadge(product);
   badge.hidden = !badge.textContent;
+}
 
-  document.querySelectorAll('.hero-chip-btn').forEach((button) => {
-    const active = button.id === `hero-chip-${productId}`;
-    button.classList.toggle('active', active);
-    button.setAttribute('aria-pressed', active);
+function navigateHeroProduct(direction) {
+  if (state.products.length < 2) return;
+  const currentIndex = state.products.findIndex((product) => product.id === state.heroId);
+  const nextIndex = (currentIndex + direction + state.products.length) % state.products.length;
+  switchHeroProduct(state.products[nextIndex].id);
+}
+
+function startHeroCarousel() {
+  if (heroCarouselTimer !== null) window.clearInterval(heroCarouselTimer);
+  heroCarouselTimer = null;
+
+  const showcase = byId('hero-showcase');
+  const interactionActive = showcase.matches(':hover') || showcase.contains(document.activeElement);
+  if (state.products.length < 2 || document.hidden || interactionActive) return;
+
+  heroCarouselTimer = window.setInterval(() => navigateHeroProduct(1), HERO_CAROUSEL_INTERVAL_MS);
+}
+
+function initHeroCarousel() {
+  const showcase = byId('hero-showcase');
+  showcase.addEventListener('pointerenter', startHeroCarousel);
+  showcase.addEventListener('pointerleave', startHeroCarousel);
+  showcase.addEventListener('focusin', startHeroCarousel);
+  showcase.addEventListener('focusout', () => {
+    window.setTimeout(startHeroCarousel, 0);
   });
-};
+  document.addEventListener('visibilitychange', startHeroCarousel);
+
+  const imageWrap = byId('hero-stage-img-wrap');
+  let swipeStart = null;
+  imageWrap.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    swipeStart = { x: event.clientX, y: event.clientY };
+  });
+  imageWrap.addEventListener('pointerup', (event) => {
+    if (!swipeStart) return;
+    const deltaX = event.clientX - swipeStart.x;
+    const deltaY = event.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(deltaX) < 45 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    navigateHeroProduct(deltaX < 0 ? 1 : -1);
+    startHeroCarousel();
+  });
+  imageWrap.addEventListener('pointercancel', () => {
+    swipeStart = null;
+  });
+}
 
 function priceMarkup(variant, priceClass = 'price-currency') {
   return `<div class="price-line">

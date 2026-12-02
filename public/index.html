@@ -135,8 +135,8 @@
         </div>
       </div>
 
-      <!-- Hero Visual Showcase with Interactive Switcher -->
-      <div class="hero-showcase">
+      <!-- Hero Visual Showcase -->
+      <div class="hero-showcase" id="hero-showcase">
         <div class="hero-showcase-card">
           <!-- Floating Badges -->
           <div class="hero-float-badge badge-top-left">
@@ -149,16 +149,22 @@
           </div>
 
           <span class="hero-stage-badge" id="hero-stage-badge" data-i18n="featured_badge">পোলো অফার</span>
-          <div class="hero-stage-img-wrap">
-            <img 
-              src="/assets/products/classic-navy-polo.webp" 
-              alt="ক্লাসিক নেভি পোলো" 
+          <div class="hero-stage-img-wrap" id="hero-stage-img-wrap">
+            <button type="button" class="hero-carousel-btn hero-carousel-prev" id="hero-carousel-prev" aria-label="আগের পণ্য">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <img
+              src="/assets/products/classic-navy-polo.webp"
+              alt="ক্লাসিক নেভি পোলো"
               class="hero-stage-img"
               id="hero-featured-img"
               fetchpriority="high"
               width="600"
               height="600"
             >
+            <button type="button" class="hero-carousel-btn hero-carousel-next" id="hero-carousel-next" aria-label="পরের পণ্য">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
           </div>
           <div class="hero-caption">
             <div>
@@ -171,10 +177,6 @@
           </div>
         </div>
 
-        <!-- Featured Product Switcher -->
-        <div class="hero-product-switcher" id="hero-product-switcher" aria-label="পণ্য প্রিভিউ নির্বাচন করুন">
-          <!-- Populated by JavaScript -->
-        </div>
       </div>
 
     </div>

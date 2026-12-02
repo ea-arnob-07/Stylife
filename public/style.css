@@ -517,6 +517,8 @@ img {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  position: relative;
+  touch-action: pan-y;
 }
 
 .hero-stage-img {
@@ -1526,57 +1528,49 @@ img {
 }
 
 /* ----------------------------------------------------
-   Hero Product Switcher & Visual Accents
+   Hero Carousel Controls & Visual Accents
    ---------------------------------------------------- */
-.hero-product-switcher {
+.hero-carousel-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-top: 14px;
-  padding: 8px;
-  background: rgba(255, 255, 255, 0.7);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--c-border);
-}
-
-.hero-chip-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--c-cream);
-  border: 1px solid var(--c-border);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--c-forest-dark);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.hero-chip-btn:hover {
-  background: var(--c-gold-light);
-  border-color: var(--c-gold);
-}
-
-.hero-chip-btn.active {
-  background: var(--c-forest-green);
-  color: var(--c-white);
-  border-color: var(--c-forest-green);
-  box-shadow: 0 2px 8px rgba(38, 63, 85, 0.25);
-}
-
-.hero-chip-btn .chip-dot {
-  width: 8px;
-  height: 8px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: var(--c-gold);
+  background: rgba(38, 63, 85, 0.88);
+  color: var(--c-white);
+  cursor: pointer;
+  opacity: 0.82;
+  transform: translateY(-50%);
+  transition: opacity var(--transition-fast), background var(--transition-fast);
 }
 
-.hero-chip-btn.active .chip-dot {
-  background: #FFFFFF;
+.hero-carousel-btn:hover {
+  background: var(--c-forest-green);
+  opacity: 1;
+}
+
+.hero-carousel-btn:focus-visible {
+  outline: 3px solid var(--c-gold);
+  outline-offset: 3px;
+}
+
+.hero-carousel-prev {
+  left: 12px;
+}
+
+.hero-carousel-next {
+  right: 12px;
+}
+
+.hero-carousel-btn:disabled {
+  cursor: default;
+  opacity: 0.4;
 }
 
 .hero-float-badge {
