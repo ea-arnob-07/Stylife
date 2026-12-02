@@ -24,7 +24,7 @@ const state = {
   },
 };
 
-const HERO_CAROUSEL_INTERVAL_MS = 1500;
+const HERO_CAROUSEL_INTERVAL_MS = 3000;
 let heroCarouselTimer = null;
 
 const i18n = {
